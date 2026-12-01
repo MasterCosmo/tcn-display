@@ -39,10 +39,17 @@
   ],
   "events": [
     {
-      "month": "Nov",
-      "day": "26",
-      "name": "Gym Closed",
-      "type": "Thanksgiving",
+      "month": "Dec",
+      "day": "24",
+      "name": "Closed",
+      "type": "Christmas Eve",
+      "highlight": false
+    },
+    {
+      "month": "Dec",
+      "day": "25",
+      "name": "Closed",
+      "type": "Christmas Day",
       "highlight": false
     }
   ],
@@ -52,8 +59,8 @@
       "tagline": "Let your coach know to find out more."
     },
     {
-      "biz": "Join us for Open Gym!",
-      "tagline": "Friday @ 5:30"
+      "biz": "Think you’re ready for the competition team?",
+      "tagline": "Have a chat with Coach Mike!"
     }
   ],
   "settings": {
@@ -62,7 +69,8 @@
     "tickerItems": [
       "Congrats to Emmy Archer - 4th Place in FINA World Championship!",
       "Birthday parties available - call 810-354-8352 or ask at the desk",
-      "Memberships starting at $80/mo. Lock in your rate today!"
+      "Memberships starting at $80/mo. Lock in your rate today!",
+      "We’re hiring coaches! If you or someone you know is interested, apply today"
     ],
     "headerMsg": "Welcome to Tri County Ninja!"
   }
