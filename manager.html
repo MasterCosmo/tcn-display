@@ -200,6 +200,26 @@ function buildDisplayForPublish(payload, css, logoSrc) {
         +'</div>';
     }
 
+    if (s.type === 'obstacle') {
+      const oNames = String(Array.isArray(s.names) ? s.names.join('\n') : (s.names || '')).split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
+      const oN = oNames.length;
+      const oFs = oN <= 6 ? '2.4rem' : oN <= 12 ? '2rem' : oN <= 20 ? '1.65rem' : oN <= 32 ? '1.4rem' : '1.15rem';
+      const oPad = oN <= 12 ? '8px 22px' : oN <= 20 ? '6px 16px' : '4px 12px';
+      const oChips = oNames.map(function(n){ return '<span style="display:inline-block;margin:0 10px 10px 0;padding:' + oPad + ';background:rgba(255,255,255,.08);border-left:4px solid #f47b20;color:#fff;font-family:Oswald,Arial Narrow,Arial,sans-serif;font-size:' + oFs + ';letter-spacing:.04em;text-transform:uppercase;line-height:1.15;">' + esc(n) + '</span>'; }).join('');
+      const oHead = oN ? 'Conquered by ' + oN + (oN === 1 ? ' ninja' : ' ninjas') : 'Be the first to conquer it!';
+      const oPhoto = s.photo ? '<div style="flex:0 0 42%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px 24px 40px 64px;box-sizing:border-box;"><img src="' + s.photo + '" style="width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;"></div>' : '';
+      return '<div class="slide slide-news" style="position:relative;">'
+        + '<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:row;align-items:stretch;">'
+        + oPhoto
+        + '<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:40px 64px 40px ' + (s.photo ? '24px' : '64px') + ';box-sizing:border-box;overflow:hidden;">'
+        + '<div class="news-eyebrow" style="margin-bottom:10px;">' + esc(String(s.eyebrow || '').trim() || 'Obstacle Challenge') + '</div>'
+        + '<div class="news-headline" style="margin-bottom:10px;">' + esc(s.title || 'Obstacle Name') + '</div>'
+        + (s.subtitle ? '<div style="font-size:1.15rem;color:rgba(232,228,220,.75);margin-bottom:16px;line-height:1.4;">' + esc(s.subtitle) + '</div>' : '')
+        + '<div style="font-family:Oswald,Arial Narrow,Arial,sans-serif;font-size:1rem;font-weight:600;letter-spacing:.18em;color:#f47b20;text-transform:uppercase;margin:4px 0 14px;">' + esc(oHead) + '</div>'
+        + '<div style="flex:0 1 auto;overflow:hidden;">' + oChips + '</div>'
+        + '</div></div></div>';
+    }
+
     if (s.type === 'web') {
       const wUrl = /^https?:\/\//i.test(String(s.url || '').trim()) ? String(s.url).trim() : '';
       if (!wUrl) return '<div class="slide slide-news"><div class="news-eyebrow">Web Page</div><div class="news-headline">NO LINK<br>SET</div></div>';
@@ -601,7 +621,8 @@ var TYPES = {
   highlight:   {label:'Ninja Highlight', emoji:'⭐', name:'Ninja Highlight'},
   youtube:     {label:'YouTube / Live', emoji:'📺', name:'YouTube / Live Stream'},
   facebook:    {label:'Facebook Video', emoji:'📘', name:'Facebook Video / Live'},
-  web:         {label:'Web Page / Scores', emoji:'🌐', name:'Web Page / Live Scores'}
+  web:         {label:'Web Page / Scores', emoji:'🌐', name:'Web Page / Live Scores'},
+  obstacle:    {label:'Obstacle Challenge', emoji:'🏆', name:'Obstacle Challenge'}
 };
 var DEFAULTS = {
   news:        function(){ return {type:'news',eyebrow:'Gym Update',headline:'SLIDE\nHEADLINE',accentWord:'HEADLINE',body:'Enter your message here.',chip:'Date or detail here'}; },
@@ -611,7 +632,8 @@ var DEFAULTS = {
   highlight:   function(){ return {type:'highlight',name:'Ninja Name',age:'',obstacle:'',quote:'',photo:''}; },
   youtube:     function(){ return {type:'youtube',label:'Now Playing',videoId:'',autoplay:true,mute:true,showLabel:true,isLive:false}; },
   facebook:    function(){ return {type:'facebook',url:'',label:'',customDuration:30}; },
-  web:         function(){ return {type:'web',label:'',url:'',customDuration:30,reloadSec:30,pin:false}; }
+  web:         function(){ return {type:'web',label:'',url:'',customDuration:30,reloadSec:30,pin:false}; },
+  obstacle:    function(){ return {type:'obstacle',eyebrow:'Obstacle Challenge',title:'Obstacle Name',subtitle:'',photo:'',names:''}; }
 };
 function slideTitle(s){
   return s.businessName || s.title || (s.headline || '').split('\n')[0] || s.name || s.label || s.videoId || s.url || 'Untitled';
@@ -725,6 +747,16 @@ function buildFields(s, b){
     opts.appendChild(textField(s, 'label', 'Badge label', {def:'Now Playing'}));
     opts.appendChild(checkField(s, 'isLive', 'Show pulsing red LIVE dot'));
     add(opts);
+  } else if (s.type === 'obstacle'){
+    add(textField(s, 'eyebrow', 'Heading', {ph:'Obstacle Challenge', hint:'Small orange title. Leave blank to use "Obstacle Challenge".'}));
+    add(textField(s, 'title', 'Obstacle name', {ph:'e.g. The Salmon Ladder'}));
+    add(textField(s, 'subtitle', 'Challenge text (optional)', {ph:'e.g. Cross all 6 rungs without falling'}));
+    add(imageField(s, 'photo', 'Obstacle photo', 'Landscape or portrait both work'));
+    var q = h('input', {class:'fi', placeholder:'Type a name…', enterkeyhint:'done'});
+    var addName = function(){ var v = q.value.trim(); if (!v) return; var cur = String(s.names || '').replace(/\s+$/, ''); s.names = cur ? cur + '\n' + v : v; markDirty(); openEditor(s.id, true); };
+    q.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addName(); } });
+    add(h('div', {class:'fg'}, h('label', {class:'fl', text:'Quick add a name'}), h('div', {style:'display:flex;gap:8px'}, q, h('button', {class:'btn btn-pub', text:'Add', onclick:addName}))));
+    add(textField(s, 'names', 'Names (one per line)', {area:true, rows:8, hint:'New names go at the bottom. The TV text shrinks automatically as the list grows.'}));
   } else if (s.type === 'web'){
     add(textField(s, 'url', 'Page link (https://…)', {ph:'https://timing.ninjaworks.com/embed/…', type:'url', hint:'Shown inside the slide area; header, clock, schedule and sidebar stay on screen.'}));
     add(textField(s, 'label', 'Label (optional, shown on TV)', {ph:'e.g. Run Order'}));
