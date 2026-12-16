@@ -200,6 +200,20 @@ function buildDisplayForPublish(payload, css, logoSrc) {
         +'</div>';
     }
 
+    if (s.type === 'private') {
+      const pF = "Oswald,Arial Narrow,Arial,sans-serif";
+      const pOffers = String(s.offers || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; }).map(function(x){ const i = x.indexOf('|'); return i < 0 ? {t:x, d:''} : {t:x.slice(0, i).trim(), d:x.slice(i + 1).trim()}; });
+      const pN = pOffers.length;
+      const pTf = pN <= 3 ? '1.7rem' : pN <= 5 ? '1.4rem' : '1.2rem';
+      const pDf = pN <= 3 ? '1.2rem' : pN <= 5 ? '1.05rem' : '.95rem';
+      const pPad = pN <= 3 ? '16px 20px' : pN <= 5 ? '10px 18px' : '7px 16px';
+      const pCards = pOffers.map(function(o, i){ return '<div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:10px;padding:' + pPad + ';background:rgba(255,255,255,.07);border-left:4px solid #f47b20;"><div style="font-family:' + pF + ';font-size:' + pTf + ';font-weight:700;color:#f47b20;line-height:1.1;min-width:1.1em;">' + (i + 1) + '</div><div style="flex:1 1 0;min-width:0;"><div style="font-family:' + pF + ';font-size:' + pTf + ';font-weight:600;letter-spacing:.06em;color:#fff;text-transform:uppercase;line-height:1.15;">' + esc(o.t) + '</div>' + (o.d ? '<div style="font-size:' + pDf + ';color:rgba(232,228,220,.8);line-height:1.35;margin-top:3px;">' + esc(o.d) + '</div>' : '') + '</div></div>'; }).join('');
+      const pSub = [String(s.coach || '').trim() ? 'with Coach ' + String(s.coach).trim() : '', String(s.details || '').trim()].filter(function(x){ return x; }).join(' · ');
+      const pPrice = String(s.price || '').trim() ? '<div style="font-family:' + pF + ';font-size:3.4rem;font-weight:700;color:#f47b20;line-height:1;letter-spacing:.02em;">' + esc(String(s.price).trim()) + '</div>' + (String(s.priceNote || '').trim() ? '<div style="font-family:' + pF + ';font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,228,220,.8);margin-top:6px;">' + esc(String(s.priceNote).trim()) + '</div>' : '') : '';
+      const pQr = s.qr ? '<div style="font-family:' + pF + ';font-size:1.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin:22px 0 12px;">' + esc(String(s.cta || '').trim() || 'Scan to book') + '</div><div style="width:100%;max-width:280px;background:#fff;padding:12px;border-radius:8px;box-sizing:border-box;"><img src="' + s.qr + '" style="width:100%;display:block;"></div>' : '';
+      return '<div class="slide slide-news" style="position:relative;">' + '<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:row;align-items:stretch;">' + '<div data-fit="1" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:36px 28px 36px 64px;box-sizing:border-box;overflow:hidden;">' + '<div class="news-eyebrow" style="margin-bottom:8px;">' + esc(String(s.eyebrow || '').trim() || 'Private Training') + '</div>' + '<div class="news-headline" style="margin-bottom:8px;">' + esc(s.title || 'Ninja Private Lessons') + '</div>' + (pSub ? '<div style="font-family:' + pF + ';font-size:1.25rem;letter-spacing:.08em;color:#f47b20;margin-bottom:10px;">' + esc(pSub) + '</div>' : '') + (s.tagline ? '<div style="font-size:1.15rem;color:rgba(232,228,220,.85);margin-bottom:14px;line-height:1.4;">' + esc(s.tagline) + '</div>' : '') + '<div>' + pCards + '</div>' + '</div>' + '<div style="flex:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 40px 36px 8px;box-sizing:border-box;">' + pPrice + pQr + '</div>' + '</div></div>';
+    }
+
     if (s.type === 'obstacle') {
       const oNames = String(Array.isArray(s.names) ? s.names.join('\n') : (s.names || '')).split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
       const oN = oNames.length;
@@ -211,12 +225,12 @@ function buildDisplayForPublish(payload, css, logoSrc) {
       return '<div class="slide slide-news" style="position:relative;">'
         + '<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:row;align-items:stretch;">'
         + oPhoto
-        + '<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:40px 64px 40px ' + (s.photo ? '24px' : '64px') + ';box-sizing:border-box;overflow:hidden;">'
+        + '<div data-fit="1" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:40px 64px 40px ' + (s.photo ? '24px' : '64px') + ';box-sizing:border-box;overflow:hidden;">'
         + '<div class="news-eyebrow" style="margin-bottom:10px;">' + esc(String(s.eyebrow || '').trim() || 'Obstacle Challenge') + '</div>'
         + '<div class="news-headline" style="margin-bottom:10px;">' + esc(s.title || 'Obstacle Name') + '</div>'
         + (s.subtitle ? '<div style="font-size:1.15rem;color:rgba(232,228,220,.75);margin-bottom:16px;line-height:1.4;">' + esc(s.subtitle) + '</div>' : '')
         + '<div style="font-family:Oswald,Arial Narrow,Arial,sans-serif;font-size:1rem;font-weight:600;letter-spacing:.18em;color:#f47b20;text-transform:uppercase;margin:4px 0 14px;">' + esc(oHead) + '</div>'
-        + '<div style="flex:0 1 auto;overflow:hidden;">' + oChips + '</div>'
+        + '<div style="flex:none;">' + oChips + '</div>'
         + '</div></div></div>';
     }
 
@@ -342,6 +356,7 @@ function buildDisplayForPublish(payload, css, logoSrc) {
     'requestAnimationFrame(loop);});',
     '})();',
     '(function(){var p=document.querySelectorAll(".slide[data-pin]");if(p.length){var a=document.querySelectorAll(".slide");for(var i=0;i<a.length;i++){if(!a[i].hasAttribute("data-pin")){a[i].parentNode.removeChild(a[i]);}}}})();',
+    '(function(){var P=["fontSize","paddingTop","paddingRight","paddingBottom","paddingLeft","marginRight","marginBottom","columnGap"];function fit(){var bx=document.querySelectorAll("[data-fit]");for(var i=0;i<bx.length;i++){var b=bx[i],els=b.querySelectorAll("*"),j,q;if(!b._o){b._o=[];for(j=0;j<els.length;j++){var cs=getComputedStyle(els[j]),o={};for(q=0;q<P.length;q++){o[P[q]]=parseFloat(cs[P[q]])||0;}b._o.push(o);}}var k=1;for(;;){for(j=0;j<els.length;j++){for(q=0;q<P.length;q++){els[j].style[P[q]]=(b._o[j][P[q]]*k)+"px";}}var cb=getComputedStyle(b),avail=b.clientHeight-(parseFloat(cb.paddingTop)||0)-(parseFloat(cb.paddingBottom)||0),fc=b.firstElementChild,lc=b.lastElementChild;if(!fc||!lc){break;}var need=lc.getBoundingClientRect().bottom-fc.getBoundingClientRect().top;if(need<=avail+4||k<=0.35){break;}k-=0.04;}}}fit();setTimeout(fit,600);window.addEventListener("resize",fit);if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}})();',
     '(function(){var f=document.querySelectorAll("iframe[data-reload]");for(var i=0;i<f.length;i++){(function(fr){var n=parseInt(fr.getAttribute("data-reload"),10);if(n>0){setInterval(function(){var u=fr.getAttribute("src");fr.setAttribute("src","about:blank");setTimeout(function(){fr.setAttribute("src",u);},100);},n*1000);}})(f[i]);}})();',
     'var sl=document.querySelectorAll(".slide"),de=document.getElementById("slideDots"),pb=document.getElementById("progressBar"),cur=0;',
     'sl.forEach(function(_,i){var d=document.createElement("div");d.className="dot"+(i===0?" active":"");de.appendChild(d);});',
@@ -622,7 +637,8 @@ var TYPES = {
   youtube:     {label:'YouTube / Live', emoji:'📺', name:'YouTube / Live Stream'},
   facebook:    {label:'Facebook Video', emoji:'📘', name:'Facebook Video / Live'},
   web:         {label:'Web Page / Scores', emoji:'🌐', name:'Web Page / Live Scores'},
-  obstacle:    {label:'Obstacle Challenge', emoji:'🏆', name:'Obstacle Challenge'}
+  obstacle:    {label:'Obstacle Challenge', emoji:'🏆', name:'Obstacle Challenge'},
+  private:     {label:'Private Training', emoji:'🥷', name:'Private Training'}
 };
 var DEFAULTS = {
   news:        function(){ return {type:'news',eyebrow:'Gym Update',headline:'SLIDE\nHEADLINE',accentWord:'HEADLINE',body:'Enter your message here.',chip:'Date or detail here'}; },
@@ -633,7 +649,8 @@ var DEFAULTS = {
   youtube:     function(){ return {type:'youtube',label:'Now Playing',videoId:'',autoplay:true,mute:true,showLabel:true,isLive:false}; },
   facebook:    function(){ return {type:'facebook',url:'',label:'',customDuration:30}; },
   web:         function(){ return {type:'web',label:'',url:'',customDuration:30,reloadSec:30,pin:false}; },
-  obstacle:    function(){ return {type:'obstacle',eyebrow:'Obstacle Challenge',title:'Obstacle Name',subtitle:'',photo:'',names:''}; }
+  obstacle:    function(){ return {type:'obstacle',eyebrow:'Obstacle Challenge',title:'Obstacle Name',subtitle:'',photo:'',names:''}; },
+  private:     function(){ return {"type": "private", "eyebrow": "Private Training", "title": "Ninja Private Lessons", "coach": "Josh", "details": "1-hour sessions \u00b7 10\u201315 minute warm-up", "tagline": "Private lessons tailored to your child or a small group. Build confidence and strength.", "offers": "Ninja Course Training | Three courses matched to your Ninja's skill level, with focused work on the skills and tactics that beat tougher obstacles.\nSpecific Obstacle Training | We pick three obstacles in the gym, practice them hard, and figure out how to overcome the challenge.\nCourse Endurance Training | Three courses, alternating half effort and full effort, to build cardiovascular and respiratory health.\nStrength Training | Bodyweight work such as push-ups, sit-ups, squats, wall sits, Russian twists, dead hangs and pull-ups, aimed at what holds Ninjas back.\nNinja Speed Training | Tweak body movement and speed through the courses. Built for advanced Ninjas training for competition.", "price": "", "priceNote": "", "qr": "", "cta": "Scan to book"}; }
 };
 function slideTitle(s){
   return s.businessName || s.title || (s.headline || '').split('\n')[0] || s.name || s.label || s.videoId || s.url || 'Untitled';
@@ -757,6 +774,32 @@ function buildFields(s, b){
     q.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addName(); } });
     add(h('div', {class:'fg'}, h('label', {class:'fl', text:'Quick add a name'}), h('div', {style:'display:flex;gap:8px'}, q, h('button', {class:'btn btn-pub', text:'Add', onclick:addName}))));
     add(textField(s, 'names', 'Names (one per line)', {area:true, rows:8, hint:'New names go at the bottom. The TV text shrinks automatically as the list grows.'}));
+  } else if (s.type === 'private'){
+    add(textField(s, 'eyebrow', 'Heading', {ph:'Private Training', hint:'Small orange title. Leave blank to use "Private Training".'}));
+    add(textField(s, 'title', 'Title', {ph:'Ninja Private Lessons'}));
+    var coaches = []; try { coaches = JSON.parse(localStorage.getItem('tcn_coaches') || '[]'); } catch(e){}
+    if (!Array.isArray(coaches)) coaches = [];
+    if (!coaches.length) coaches = ['Josh'];
+    slides.forEach(function(x){ if (x.type === 'private' && x.coach && coaches.indexOf(x.coach) < 0) coaches.push(x.coach); });
+    if (s.coach && coaches.indexOf(s.coach) < 0) coaches.push(s.coach);
+    var sel = document.createElement('select'); sel.className = 'fi';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '(no coach shown)'; sel.appendChild(o0);
+    coaches.forEach(function(c){ var o = document.createElement('option'); o.value = c; o.textContent = c; if (c === s.coach) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', function(){ s.coach = sel.value; markDirty(); });
+    var addCoachBtn = h('button', {class:'btn btn-ghost', text:'+ Add coach', onclick:function(){
+      var n = (prompt('Coach name (first name is fine):') || '').trim(); if (!n) return;
+      if (coaches.indexOf(n) < 0) coaches.push(n);
+      try { localStorage.setItem('tcn_coaches', JSON.stringify(coaches)); } catch(e){}
+      s.coach = n; markDirty(); openEditor(s.id, true);
+    }});
+    add(h('div', {class:'fg'}, h('label', {class:'fl', text:'Coach'}), sel, h('div', {style:'margin-top:8px'}, addCoachBtn)));
+    add(textField(s, 'details', 'Session details', {ph:'1-hour sessions · 10–15 minute warm-up', hint:'Shown after "with Coach ___".'}));
+    add(textField(s, 'tagline', 'Tagline (optional)', {area:true, rows:2}));
+    add(textField(s, 'offers', 'What they offer (one per line: Title | description)', {area:true, rows:12, hint:'Numbered automatically. Text before the | is the bold title; text after is the description.'}));
+    add(textField(s, 'price', 'Price', {ph:'e.g. $60', hint:'Leave blank to hide the price.'}));
+    add(textField(s, 'priceNote', 'Price note (optional)', {ph:'e.g. per 1-hour session'}));
+    add(imageField(s, 'qr', 'Sign-up QR code', 'PNG works best · shown on a white tile', 800));
+    add(textField(s, 'cta', 'QR caption', {def:'Scan to book'}));
   } else if (s.type === 'web'){
     add(textField(s, 'url', 'Page link (https://…)', {ph:'https://timing.ninjaworks.com/embed/…', type:'url', hint:'Shown inside the slide area; header, clock, schedule and sidebar stay on screen.'}));
     add(textField(s, 'label', 'Label (optional, shown on TV)', {ph:'e.g. Run Order'}));
