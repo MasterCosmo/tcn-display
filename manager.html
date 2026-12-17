@@ -98,13 +98,19 @@ input.fi:focus,textarea.fi:focus{border-color:var(--orange)}
 @keyframes sp{to{transform:rotate(360deg)}}
 .note{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .note a{color:var(--orange-light)}
+#prevOv{position:fixed;inset:0;background:#000;z-index:300;display:none;flex-direction:column}
+#prevOv.on{display:flex}
+#prevBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--navy-dark);color:var(--muted);font-size:.78rem;line-height:1.3}
+#prevWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#prevBox{position:relative;overflow:hidden;background:#000}
+#prevFrame{position:absolute;top:0;left:0;width:960px;height:540px;border:0;transform-origin:0 0;background:#000}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
     <h1>TCN Display<small>Mobile Manager</small></h1>
-    <button class="btn btn-pub" id="btnPub" disabled>Publish<span class="dot"></span></button>
+    <div style="display:flex;gap:8px"><button class="btn btn-ghost" id="btnPrev" style="padding:12px 14px">&#9654; Preview</button><button class="btn btn-pub" id="btnPub" disabled>Publish<span class="dot"></span></button></div>
   </div>
   <main>
     <div class="view on" id="v-slides"></div>
@@ -122,6 +128,7 @@ input.fi:focus,textarea.fi:focus{border-color:var(--orange)}
   </nav>
 </div>
 
+<div id="prevOv"><div id="prevBar"><span>TV preview (not published). Turn your phone sideways for a bigger view. Slides rotate like on the TV.</span><button class="btn btn-ghost" id="prevClose" style="min-height:36px;padding:6px 14px">Close</button></div><div id="prevWrap"><div id="prevBox"><iframe id="prevFrame" title="TV preview"></iframe></div></div></div>
 <div class="sheet" id="editor">
   <div class="top">
     <button class="btn btn-ghost" id="edBack">‹ Back</button>
@@ -371,6 +378,7 @@ function buildDisplayForPublish(payload, css, logoSrc) {
     'function rB(){ba.classList.remove("visible");setTimeout(function(){bi=(bi+1)%B.length;shB(B[bi]);},420);}',
     'if(B.length){setTimeout(function(){shB(B[0]);},600);}',
     'setInterval(rB,13000);',
+    (st.snow ? '(function(){if(window.__snow){return;}window.__snow=1;var c=document.createElement("canvas");c.style.cssText="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;";document.body.appendChild(c);var x=c.getContext("2d"),W=0,H=0,K=1,N=70,F=[];function rs(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;K=Math.max(.7,H/800);}rs();window.addEventListener("resize",rs);function mk(top){return{x:Math.random()*W,y:top?-10:Math.random()*H,r:1.5+Math.random()*3.5,v:.6+Math.random()*1.4,d:Math.random()*6.28,s:.01+Math.random()*.02};}for(var i=0;i<N;i++){F.push(mk(false));}function step(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.88)";x.beginPath();for(var i=0;i<N;i++){var f=F[i];f.d+=f.s;f.x+=Math.sin(f.d)*.6*K;f.y+=f.v*K;if(f.y>H+10){F[i]=mk(true);f=F[i];}x.moveTo(f.x+f.r*K,f.y);x.arc(f.x,f.y,f.r*K,0,6.2832);}x.fill();requestAnimationFrame(step);}step();})();' : ''),
     '(function keepAwake(){',
     '  try{if(navigator.wakeLock){',
     '    function reqWL(){navigator.wakeLock.request("screen").catch(function(){});}',
@@ -421,7 +429,7 @@ async function loadFromLive(silent) {
 }
 
 // ───────────────────────── state ─────────────────────────
-var slides = [], events = [], bannerAds = [], settings = {duration:9000, location:'', tickerItems:[], headerMsg:''};
+var slides = [], events = [], bannerAds = [], settings = {duration:9000, location:'', tickerItems:[], headerMsg:'', snow:false};
 var dirty = false, loaded = false, publishing = false, openId = null, liveSha = null;
 
 function uid(){ return '_' + Math.random().toString(36).slice(2,9); }
@@ -488,7 +496,7 @@ async function loadFromGitHub(){
     slides = (d.slides || []).map(function(s){ if (!s.id) s.id = uid(); return s; });
     events = d.events || []; bannerAds = d.bannerAds || [];
     var st = d.settings || {};
-    settings = {duration: st.duration || 9000, location: st.location || '', tickerItems: st.tickerItems || [], headerMsg: st.headerMsg || ''};
+    settings = {duration: st.duration || 9000, location: st.location || '', tickerItems: st.tickerItems || [], headerMsg: st.headerMsg || '', snow: !!st.snow};
     for (var k in st) if (!(k in settings)) settings[k] = st[k];
     loaded = true; dirty = false; updatePub(); renderAll();
   } catch(e){
@@ -561,6 +569,26 @@ async function publish(){
   }
   publishing = false; b.firstChild.textContent = old; updatePub();
 }
+
+
+// ───────────────────────── TV preview ─────────────────────────
+function prevFit(){
+  var ov = $('#prevOv'); if (!ov.classList.contains('on')) return;
+  var w = window.innerWidth, hh = window.innerHeight - $('#prevBar').offsetHeight - 8;
+  var sc = Math.min(w / 960, hh / 540);
+  $('#prevFrame').style.transform = 'scale(' + sc + ')';
+  var bx = $('#prevBox'); bx.style.width = Math.floor(960 * sc) + 'px'; bx.style.height = Math.floor(540 * sc) + 'px';
+}
+function previewTV(){
+  try {
+    var payload = {slides: slides, events: events, bannerAds: bannerAds, settings: settings};
+    var html = buildDisplayForPublish(payload, atob(DISPLAY_CSS_B64), 'data:image/png;base64,' + LOGO_B64);
+    html = html.replace('<head>', '<head><base href="https://' + GH_REPO.split('/')[0] + '.github.io/' + GH_REPO.split('/')[1] + '/">');
+    $('#prevFrame').srcdoc = html;
+    $('#prevOv').classList.add('on'); prevFit();
+  } catch(e){ toast('Preview failed: ' + e.message, 'err'); }
+}
+function closePreview(){ $('#prevOv').classList.remove('on'); $('#prevFrame').srcdoc = ''; }
 
 // ───────────────────────── images ─────────────────────────
 function shrinkImage(file, maxDim){
@@ -886,6 +914,7 @@ function renderSettings(){
   v.appendChild(textField(dur, 's', 'Slide duration (seconds)', {type:'number', inputmode:'numeric', onchange:function(){ settings.duration = (parseInt(dur.s, 10) || 9) * 1000; }}));
   v.appendChild(textField(settings, 'location', 'Location line'));
   v.appendChild(textField(settings, 'headerMsg', 'Header message (optional)', {max:60, ph:'e.g. Happy Birthday Nolan!', hint:'Shown next to the logo on the TV. Leave blank for none.'}));
+  var snowNote = h('div', {class:'note'}); snowNote.appendChild(checkField(settings, 'snow', '\u2744\uFE0F  Falling snow on the TV')); snowNote.appendChild(h('div', {text:'Fun holiday effect. Publish to turn it on or off.'})); v.appendChild(snowNote);
   v.appendChild(h('div', {class:'sect', style:'margin-top:22px', text:'Data'}));
   v.appendChild(h('div', {class:'note'}, 'Repo: ' + GH_REPO + '. ',
     h('a', {href:'https://' + GH_REPO.split('/')[0] + '.github.io/' + GH_REPO.split('/')[1] + '/', target:'_blank', rel:'noopener', text:'Open live display ↗'}),
@@ -917,6 +946,9 @@ document.addEventListener('DOMContentLoaded', function(){
   $('#edBack').onclick = closeEditor;
   $('#edDel').onclick = function(){ if (openId) askDeleteSlide(openId); };
   $('#btnPub').onclick = publish;
+  $('#btnPrev').onclick = previewTV;
+  $('#prevClose').onclick = closePreview;
+  window.addEventListener('resize', prevFit); window.addEventListener('orientationchange', function(){ setTimeout(prevFit, 250); });
   window.addEventListener('beforeunload', function(e){ if (dirty){ e.preventDefault(); e.returnValue = ''; } });
   loadFromGitHub();
 });
