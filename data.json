@@ -71,6 +71,7 @@
       "Memberships starting at $80/mo. Lock in your rate today!",
       "We’re hiring coaches! If you or someone you know is interested, apply today"
     ],
-    "headerMsg": "Welcome to Tri County Ninja! Merry Christmas"
+    "headerMsg": "Welcome to Tri County Ninja! Merry Christmas",
+    "snow": true
   }
 }
