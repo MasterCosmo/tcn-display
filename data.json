@@ -1,6 +1,15 @@
 {
   "slides": [
     {
+      "type": "news",
+      "eyebrow": "Happy Birthday",
+      "headline": "JACK MATHIEU",
+      "accentWord": "JACK MATHIEU",
+      "body": "Have a fantastic day full of ninja fun",
+      "chip": "",
+      "id": "_6h49eor"
+    },
+    {
       "type": "obstacle",
       "eyebrow": "Obstacle Challenge",
       "title": "Tik Tok Launch!",
@@ -71,7 +80,7 @@
       "Memberships starting at $80/mo. Lock in your rate today!",
       "We’re hiring coaches! If you or someone you know is interested, apply today"
     ],
-    "headerMsg": "Welcome to Tri County Ninja! Merry Christmas",
+    "headerMsg": "Welcome to Tri County Ninja - Happy Birthday Jack!",
     "snow": true
   }
 }
