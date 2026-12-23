@@ -52,7 +52,7 @@
       "day": "24",
       "name": "Closed",
       "type": "Christmas Eve",
-      "highlight": false
+      "highlight": true
     },
     {
       "month": "Dec",
@@ -71,7 +71,7 @@
     {
       "month": "Jan",
       "day": "1",
-      "name": "WWe're Open!",
+      "name": "We're Open!",
       "type": "Classes and Open Gym are available",
       "highlight": false
     }
