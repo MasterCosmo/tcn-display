@@ -96,6 +96,7 @@
       "We’re hiring coaches! If you or someone you know is interested, apply today"
     ],
     "headerMsg": "Welcome to Tri County Ninja - Merry Christmas!",
-    "snow": true
+    "snow": true,
+    "hideBanner": true
   }
 }
