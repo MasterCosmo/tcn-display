@@ -60,6 +60,20 @@
       "name": "Closed",
       "type": "Christmas Day",
       "highlight": true
+    },
+    {
+      "month": "Dec",
+      "day": "31",
+      "name": "We're Open!",
+      "type": "Classes and Open Gym are available",
+      "highlight": false
+    },
+    {
+      "month": "Jan",
+      "day": "1",
+      "name": "WWe're Open!",
+      "type": "Classes and Open Gym are available",
+      "highlight": false
     }
   ],
   "bannerAds": [
